@@ -29,7 +29,7 @@ You can set these properties in the mc-runtime-test action with the headlessmc-c
 ```yaml
 uses: headlesshq/mc-runtime-test@... # specify version
 with:
-  mc: 1.21.4
+  mc: 26.4
   modloader: fabric
   regex: .*fabric.*
   mc-runtime-test: fabric
@@ -46,7 +46,7 @@ which allows us to support forge, neoforge and fabric.
 
 | Version         | Forge           | Fabric          | NeoForge        |
 |-----------------|----------------|----------------|----------------|
-| 26.1 - 26.3     | ✅              | ✅              | ✅              |
+| 26.1 - 26.4     | ✅              | ✅              | ✅              |
 | 1.21 - 1.21.11  | ✅              | ✅              | ✅              |
 | 1.20.1 - 1.20.6 | ✅              | ✅              | ✅              |
 | 1.19 - 1.19.4   | ✅              | ✅              | —              |
