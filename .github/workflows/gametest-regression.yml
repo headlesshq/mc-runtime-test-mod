@@ -78,7 +78,7 @@ jobs:
       - name: Run game
         # The issues manifested as hangs, so a hang has to fail the job.
         timeout-minutes: 6
-        uses: headlesshq/mc-runtime-test@da76d1e7428f1c3fb9d4ced076c86e5f8bd2d06c # main
+        uses: headlesshq/mc-runtime-test@af8b81f4e032799ade629bb4f6082d9befd04162 # main
         with:
           mc: ${{ matrix.mc }}
           modloader: ${{ matrix.modloader }}
