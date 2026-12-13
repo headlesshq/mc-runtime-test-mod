@@ -134,10 +134,15 @@ jobs:
             entry['xvfb'] = True
           
           additional_runs = []
+          other_runner_versions = 0
           for item in run_matrix['version']:
+            # TODO: under HMC 3.0.0-RC9 -lwjgl, 26.4 logs "No supported graphics backend was found" and exits 0 without a window; drop "lwjgl": false once HeadlessMc supports it
+            if item.get('lwjgl', True) is False:
+              continue
             #runners = [ ('blacksmith-2vcpu-ubuntu-2204', 'blacksmith') ] # also add non-xvfb runs for ubuntu
             runners = [ ('ubuntu-latest', 'github') ] # also add non-xvfb runs for ubuntu
-            if len(additional_runs) < 9: # add other runners only for the latest version * 3 modloaders * 3 runners
+            if other_runner_versions < 3: # add other runners only for the latest lwjgl-capable version * 3 modloaders
+              other_runner_versions += 1
               runners += [ ('windows-latest', 'github'), ('macos-latest', 'github') ]
             for runner, cache in runners:
               entry = copy.deepcopy(item)
@@ -212,9 +217,18 @@ jobs:
           java-version: ${{ matrix.version.java }}
           distribution: temurin
 
+      - name: Install EGL
+        if: ${{ matrix.version.xvfb && runner.os == 'Linux' }}
+        run: |
+          sudo DEBIAN_FRONTEND=noninteractive apt-get update -y
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y libegl1 libegl-mesa0
+
       - name: Run game
         timeout-minutes: 3
-        uses: headlesshq/mc-runtime-test@2245d6fb52a7b889d2266798da17deba4c3a5813
+        uses: headlesshq/mc-runtime-test@1b891c928eeadfcff3009fbb169b11e15bfd29b5 # 5.1.0
+        env:
+          # 26.4+ (SDL3) requests an sRGB-capable framebuffer; Mesa on Xvfb has no such GLX visual, but EGL works
+          SDL_VIDEO_FORCE_EGL: ${{ matrix.version.xvfb && '1' || '0' }}
         with:
           cache-mc: ${{ matrix.version.cache }}
           mc: ${{ matrix.version.mc }}
@@ -224,6 +238,20 @@ jobs:
           java: ${{ matrix.version.java }}
           xvfb: ${{ matrix.version.xvfb }}
           headlessmc-command: --retries 3 --jvm -Djava.awt.headless=true
+
+      - name: Check game log
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          log=run/logs/latest.log
+          if [ ! -f "$log" ] || ! grep -qE "Successfully finished|Test successful!" "$log"; then
+            echo "::error::The game exited without the runtime test finishing successfully (see $log)."
+            if [ -f "$log" ]; then
+              grep -iE "backend|opengl|glx|egl|sdl|window|error" "$log" | cut -c1-300 | head -n 40
+              tail -n 30 "$log" | cut -c1-300
+            fi
+            exit 1
+          fi
 
   release:
     if: needs.release-please.outputs.release_created == 'true'

@@ -9,7 +9,7 @@
 #   WORK_DIR            working directory (default: build/run-client/<modloader>-<mc>)
 #   JAVA_HOME           Java used for the game (default: java on PATH)
 #   HMC_JAVA            Java used for HeadlessMC (needs 21+, default: java on PATH)
-#   HMC_VERSION         HeadlessMC version (default: 3.0.0-RC9, same as mc-runtime-test@main)
+#   HMC_VERSION         HeadlessMC version (default: 3.0.0-RC9, same as mc-runtime-test 5.1.0)
 #   MC_DIR              .minecraft directory to use (default: $WORK_DIR/.minecraft)
 #   FABRIC_API          fabric-api version to download, e.g. 0.116.7
 #   FABRIC_GAMETEST_API fabric-gametest-api-v1 version to download, e.g. 2.0.9+50ed0faf7a
@@ -72,6 +72,8 @@ cd "$work"
 "$hmc_java" -jar "headlessmc-$hmc_version.jar" version install "$modloader" "$mc" || true
 
 status=0
+# 26.4+ (SDL3) requests an sRGB-capable framebuffer; Mesa on Xvfb has no such GLX visual, but EGL works
+export SDL_VIDEO_FORCE_EGL="${SDL_VIDEO_FORCE_EGL:-1}"
 timeout --foreground -k 10 "${TIMEOUT:-300}" \
   xvfb-run -a -s "-screen 0 1920x1080x24 +extension GLX +render -noreset" \
   "$hmc_java" -Dhmc.xvfb.check=true -jar "headlessmc-$hmc_version.jar" launch --offline \
