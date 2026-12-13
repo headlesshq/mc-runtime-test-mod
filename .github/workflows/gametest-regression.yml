@@ -2,7 +2,7 @@
 name: Gametest Regression
 
 # Runs the clientgametest mod, which registers its gametests like any regular mod does,
-# together with mc-runtime-test on headlesshq/mc-runtime-test@main.
+# together with mc-runtime-test on headlesshq/mc-runtime-test 5.1.0.
 # Regression tests for:
 #   https://github.com/headlesshq/mc-runtime-test/issues/119 (NeoForge/Forge: no gametests found in production)
 #   https://github.com/headlesshq/mc-runtime-test/issues/120 (Forge: stuck on the "Experimental Settings" screen)
@@ -78,7 +78,7 @@ jobs:
       - name: Run game
         # The issues manifested as hangs, so a hang has to fail the job.
         timeout-minutes: 6
-        uses: headlesshq/mc-runtime-test@da76d1e7428f1c3fb9d4ced076c86e5f8bd2d06c # main
+        uses: headlesshq/mc-runtime-test@1b891c928eeadfcff3009fbb169b11e15bfd29b5 # 5.1.0
         with:
           mc: ${{ matrix.mc }}
           modloader: ${{ matrix.modloader }}

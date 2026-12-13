@@ -214,7 +214,7 @@ jobs:
 
       - name: Run game
         timeout-minutes: 3
-        uses: headlesshq/mc-runtime-test@2245d6fb52a7b889d2266798da17deba4c3a5813
+        uses: headlesshq/mc-runtime-test@1b891c928eeadfcff3009fbb169b11e15bfd29b5 # 5.1.0
         with:
           cache-mc: ${{ matrix.version.cache }}
           mc: ${{ matrix.version.mc }}
