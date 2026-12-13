@@ -220,6 +220,9 @@ jobs:
       - name: Run game
         timeout-minutes: 3
         uses: headlesshq/mc-runtime-test@1b891c928eeadfcff3009fbb169b11e15bfd29b5 # 5.1.0
+        env:
+          # 26.4+ (SDL3) requests an sRGB-capable framebuffer; Mesa on Xvfb has no such GLX visual, but EGL works
+          SDL_VIDEO_FORCE_EGL: ${{ matrix.version.xvfb && '1' || '0' }}
         with:
           cache-mc: ${{ matrix.version.cache }}
           mc: ${{ matrix.version.mc }}

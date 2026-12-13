@@ -72,6 +72,8 @@ cd "$work"
 "$hmc_java" -jar "headlessmc-$hmc_version.jar" version install "$modloader" "$mc" || true
 
 status=0
+# 26.4+ (SDL3) requests an sRGB-capable framebuffer; Mesa on Xvfb has no such GLX visual, but EGL works
+export SDL_VIDEO_FORCE_EGL="${SDL_VIDEO_FORCE_EGL:-1}"
 timeout --foreground -k 10 "${TIMEOUT:-300}" \
   xvfb-run -a -s "-screen 0 1920x1080x24 +extension GLX +render -noreset" \
   "$hmc_java" -Dhmc.xvfb.check=true -jar "headlessmc-$hmc_version.jar" launch --offline \
