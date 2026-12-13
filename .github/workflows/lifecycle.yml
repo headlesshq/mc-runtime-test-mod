@@ -234,12 +234,16 @@ jobs:
           headlessmc-command: --retries 3 --jvm -Djava.awt.headless=true
 
       - name: Check game log
+        if: ${{ !cancelled() }}
         shell: bash
         run: |
           log=run/logs/latest.log
           if [ ! -f "$log" ] || ! grep -qE "Successfully finished|Test successful!" "$log"; then
             echo "::error::The game exited without the runtime test finishing successfully (see $log)."
-            [ -f "$log" ] && tail -n 30 "$log"
+            if [ -f "$log" ]; then
+              grep -iE "backend|opengl|glx|egl|sdl|window|error" "$log" | cut -c1-300 | head -n 40
+              tail -n 30 "$log" | cut -c1-300
+            fi
             exit 1
           fi
 
