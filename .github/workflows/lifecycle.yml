@@ -136,7 +136,7 @@ jobs:
           additional_runs = []
           other_runner_versions = 0
           for item in run_matrix['version']:
-            # TODO: -lwjgl exits 0 without a window on these versions (headlessmc#151), drop the flag once fixed
+            # TODO: under HMC 3.0.0-RC9 -lwjgl, 26.4 logs "No supported graphics backend was found" and exits 0 without a window; drop "lwjgl": false once HeadlessMc supports it
             if item.get('lwjgl', True) is False:
               continue
             #runners = [ ('blacksmith-2vcpu-ubuntu-2204', 'blacksmith') ] # also add non-xvfb runs for ubuntu
