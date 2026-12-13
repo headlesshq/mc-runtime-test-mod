@@ -217,6 +217,12 @@ jobs:
           java-version: ${{ matrix.version.java }}
           distribution: temurin
 
+      - name: Install EGL
+        if: ${{ matrix.version.xvfb && runner.os == 'Linux' }}
+        run: |
+          sudo DEBIAN_FRONTEND=noninteractive apt-get update -y
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y libegl1 libegl-mesa0
+
       - name: Run game
         timeout-minutes: 3
         uses: headlesshq/mc-runtime-test@1b891c928eeadfcff3009fbb169b11e15bfd29b5 # 5.1.0
