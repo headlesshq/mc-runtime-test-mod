@@ -134,10 +134,15 @@ jobs:
             entry['xvfb'] = True
           
           additional_runs = []
+          other_runner_versions = 0
           for item in run_matrix['version']:
+            # TODO: -lwjgl exits 0 without a window on these versions (headlessmc#151), drop the flag once fixed
+            if item.get('lwjgl', True) is False:
+              continue
             #runners = [ ('blacksmith-2vcpu-ubuntu-2204', 'blacksmith') ] # also add non-xvfb runs for ubuntu
             runners = [ ('ubuntu-latest', 'github') ] # also add non-xvfb runs for ubuntu
-            if len(additional_runs) < 9: # add other runners only for the latest version * 3 modloaders * 3 runners
+            if other_runner_versions < 3: # add other runners only for the latest lwjgl-capable version * 3 modloaders
+              other_runner_versions += 1
               runners += [ ('windows-latest', 'github'), ('macos-latest', 'github') ]
             for runner, cache in runners:
               entry = copy.deepcopy(item)
@@ -224,6 +229,16 @@ jobs:
           java: ${{ matrix.version.java }}
           xvfb: ${{ matrix.version.xvfb }}
           headlessmc-command: --retries 3 --jvm -Djava.awt.headless=true
+
+      - name: Check game log
+        shell: bash
+        run: |
+          log=run/logs/latest.log
+          if [ ! -f "$log" ] || ! grep -qE "Successfully finished|Test successful!" "$log"; then
+            echo "::error::The game exited without the runtime test finishing successfully (see $log)."
+            [ -f "$log" ] && tail -n 30 "$log"
+            exit 1
+          fi
 
   release:
     if: needs.release-please.outputs.release_created == 'true'
